@@ -54,7 +54,7 @@ The fork embeds cloudflared (`cflib`) and tailscale (`tsnet`) in-process (no ext
 
 | Replace | Target | Reason |
 |---------|--------|--------|
-| `cloudflare/cloudflared` | `../third_party/cloudflared` | Patched fork (`cflib` branch, currently `2026.11.1` / `510a6944a`) with `cmd/cloudflared` API |
+| `cloudflare/cloudflared` | `../third_party/cloudflared` | Patched fork (`cflib` branch, currently `2026.12.0` / `b43114e4e`) with `cmd/cloudflared` API |
 | `quic-go/quic-go` | `chungthuang/quic-go v0.45.1-0.20260529212404-a9fddf436fc4` | Cloudflared fork based on `quic-go v0.59.1` |
 | `imroc/req/v3` | `v3.58.0` | Last release targeting `quic-go v0.59.x` (`v3.59+` requires `quic-go v0.60+`; `kernel/api/network.go` implements `forwardProxyLimitedBody` locally) |
 | `urfave/cli/v2` | `ipostelnik/cli/v2` | Cloudflared needs `ApplyInputSource` not in upstream `urfave/cli` |
