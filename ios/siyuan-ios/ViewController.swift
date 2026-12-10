@@ -29,6 +29,7 @@ import UniformTypeIdentifiers
 import WebKit
 
 private enum ScriptMessageName: String {
+  case openMarkdownEditor
   case startKernelFast
   case changeStatusBar
   case setClipboard
@@ -45,6 +46,12 @@ private enum ScriptMessageName: String {
   case finishKeyboardComposition
   case showTextMenu
   case pickPhotos
+}
+
+private enum WorkspaceBridgePage: Equatable {
+  case mobileEditor
+  case desktopEditor
+  case signIn
 }
 
 class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelegate,
@@ -176,7 +183,8 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
 
     // js 中调用 swift
     ViewController.syWebView.configuration.defaultWebpagePreferences.allowsContentJavaScript = true
-    ViewController.syWebView.configuration.userContentController.add(self, name: "openMarkdownEditor")
+    ViewController.syWebView.configuration.userContentController.add(
+      self, name: ScriptMessageName.openMarkdownEditor.rawValue)
     ViewController.syWebView.configuration.userContentController.add(
       self, name: ScriptMessageName.startKernelFast.rawValue)
     ViewController.syWebView.configuration.userContentController.add(
@@ -417,25 +425,63 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
       alpha: 1.0)
   }
 
+  private func workspaceBridgePage(_ url: URL) -> WorkspaceBridgePage? {
+    guard isLocalKernelURL(url), url.user == nil, url.password == nil,
+      let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+    else { return nil }
+    switch components.percentEncodedPath {
+    case "/stage/build/mobile", "/stage/build/mobile/", "/stage/build/mobile/index.html":
+      return .mobileEditor
+    case "/stage/build/desktop", "/stage/build/desktop/", "/stage/build/desktop/index.html":
+      return .desktopEditor
+    case "/check-auth":
+      return .signIn
+    default:
+      return nil
+    }
+  }
+
+  private func authorizedWorkspaceBridgePage(
+    _ message: WKScriptMessage, name: ScriptMessageName
+  ) -> WorkspaceBridgePage? {
+    // 使用 WebKit 提供的调用帧信息，同时确认当前顶层页面仍属于同一可信入口。
+    let frame = message.frameInfo
+    let origin = frame.securityOrigin
+    guard message.webView === ViewController.syWebView, frame.isMainFrame,
+      let frameURL = frame.request.url, let page = workspaceBridgePage(frameURL),
+      let currentURL = ViewController.syWebView.url, workspaceBridgePage(currentURL) == page,
+      origin.protocol == frameURL.scheme, origin.host == frameURL.host, origin.port == frameURL.port
+    else { return nil }
+
+    if page == .signIn {
+      switch name {
+      case .changeStatusBar, .openAuthURL, .exit:
+        break
+      default:
+        return nil
+      }
+    }
+    if name == .openMarkdownEditor && page != .mobileEditor {
+      return nil
+    }
+    return page
+  }
+
   func userContentController(
     _ userContentController: WKUserContentController, didReceive message: WKScriptMessage,
     replyHandler: @escaping (Any?, String?) -> Void
   ) {
-    guard message.webView === ViewController.syWebView, message.frameInfo.isMainFrame else {
+    guard let name = ScriptMessageName(rawValue: message.name),
+      authorizedWorkspaceBridgePage(message, name: name) != nil
+    else {
       replyHandler(nil, "Unsupported native bridge source")
       return
     }
-    if message.name == ScriptMessageName.finishKeyboardComposition.rawValue {
+    switch name {
+    case .finishKeyboardComposition:
       finishKeyboardComposition(message, replyHandler: replyHandler)
-    } else if message.name == ScriptMessageName.showTextMenu.rawValue {
-      guard let expectedText = message.body as? String,
-        let url = ViewController.syWebView.url,
-        ["127.0.0.1", "localhost", "::1"].contains(url.host ?? ""),
-        message.frameInfo.securityOrigin.host == url.host,
-        message.frameInfo.securityOrigin.protocol == url.scheme,
-        message.frameInfo.securityOrigin.port == (url.port ?? 80),
-        url.path.hasPrefix("/stage/build/")
-      else {
+    case .showTextMenu:
+      guard let expectedText = message.body as? String else {
         replyHandler(false, nil)
         return
       }
@@ -450,19 +496,9 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
       } else {
         showNativeTextMenu(expectedText: expectedText, replyHandler: replyHandler)
       }
-    } else if message.name == ScriptMessageName.pickPhotos.rawValue {
-      guard let url = ViewController.syWebView.url,
-        ["127.0.0.1", "localhost", "::1"].contains(url.host ?? ""),
-        message.frameInfo.securityOrigin.host == url.host,
-        message.frameInfo.securityOrigin.protocol == url.scheme,
-        message.frameInfo.securityOrigin.port == (url.port ?? 80),
-        url.path.hasPrefix("/stage/build/")
-      else {
-        replyHandler(nil, "Unsupported photo picker source")
-        return
-      }
+    case .pickPhotos:
       pickPhotos(replyHandler: replyHandler)
-    } else {
+    default:
       replyHandler(nil, "Unknown native bridge message")
     }
   }
@@ -565,16 +601,12 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
   func userContentController(
     _ userContentController: WKUserContentController, didReceive message: WKScriptMessage
   ) {
-    if message.name == "openMarkdownEditor" {
-      guard message.webView === ViewController.syWebView, message.frameInfo.isMainFrame,
-        let url = ViewController.syWebView.url, ["127.0.0.1", "localhost", "::1"].contains(url.host ?? ""),
-        message.frameInfo.securityOrigin.host == url.host, message.frameInfo.securityOrigin.protocol == url.scheme,
-        message.frameInfo.securityOrigin.port == (url.port ?? 80),
-        url.path == "/stage/build/mobile" || url.path.hasPrefix("/stage/build/mobile/") else { return }
+    guard let name = ScriptMessageName(rawValue: message.name),
+      let page = authorizedWorkspaceBridgePage(message, name: name)
+    else { return }
+    switch name {
+    case .openMarkdownEditor:
       MarkdownLauncher.present(from: self)
-      return
-    }
-    switch ScriptMessageName(rawValue: message.name) {
     case .startKernelFast:
       recoverKernelIfNeeded()
     case .changeStatusBar:
@@ -608,10 +640,41 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
       }
       saveExportFile(uri: uri, requestID: requestID)
     case .purchase:
-      let argument = (message.body as! String).split(separator: " ")
+      guard let body = message.body as? String else { return }
+      if body.hasPrefix("{") {
+        guard page == .mobileEditor,
+          let payload = try? JSONDecoder().decode([String: String].self, from: Data(body.utf8))
+        else { return }
+        if payload["type"] == "aiRestore" {
+          Task { await IAPManager.shared.restoreAITransactions() }
+          return
+        }
+        guard let productID = payload["productId"], !productID.isEmpty, productID.utf8.count <= 100 else { return }
+        switch payload["type"] {
+        case "aiProduct":
+          Task { await IAPManager.shared.loadAIProduct(productID) }
+        case "aiPurchase", "aiCancelUnlaunched", "aiCheckRecharge":
+          guard let orderID = payload["orderId"], orderID.range(of: "^[0-9a-f]{19}$", options: .regularExpression) != nil,
+            let rawToken = payload["appAccountToken"], let token = UUID(uuidString: rawToken)
+          else { return }
+          if payload["type"] == "aiCancelUnlaunched" {
+            Task { await IAPManager.shared.cancelUnlaunchedAIOrder(productID, orderID: orderID, token: token) }
+          } else if payload["type"] == "aiCheckRecharge" {
+            Task { await IAPManager.shared.refreshAIOrder(productID, orderID: orderID, token: token) }
+          } else {
+            let fresh = payload["fresh"] == "1"
+            Task { await IAPManager.shared.purchaseAI(productID, orderID: orderID, token: token, fresh: fresh) }
+          }
+        default:
+          break
+        }
+        return
+      }
+      let argument = body.split(separator: " ")
+      guard argument.count == 2, let token = UUID(uuidString: String(argument[1])) else { return }
       for pItem in IAPManager.shared.products {
         if pItem.id == argument[0] {
-          IAPManager.shared.purchaseProduct(pItem, uuid: UUID(uuidString: String(argument[1]))!)
+          IAPManager.shared.purchaseProduct(pItem, uuid: token)
           break
         }
       }
@@ -658,7 +721,7 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
       oidcAuthSession?.presentationContextProvider = self
       oidcAuthSession?.prefersEphemeralWebBrowserSession = false
       oidcAuthSession?.start()
-    default:
+    case .finishKeyboardComposition, .showTextMenu, .pickPhotos:
       return
     }
   }
@@ -829,7 +892,7 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
 
   private func applyAIStorefront(_ storefront: Storefront?) {
     let code = storefront?.countryCode ?? ""
-    let policy = code.count != 3 ? "unavailable" : (code == "CHN" ? "deepseek" : "full")
+    let policy = code.count == 3 && code != "CHN" ? "full" : "unavailable"
     if Iosk.MobileSetAIModelPolicy(policy), mainPageNavigationStarted {
       ViewController.syWebView.reload()
     }
@@ -1454,6 +1517,9 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
 
   @objc func willEnterForeground(_ notification: NSNotification!) {
     refreshAIStorefront()
+    if mainPageReady {
+      Task { await IAPManager.shared.restoreAITransactions() }
+    }
     if kernelBootCompleted && !mainPageReady && startupFailureView == nil {
       scheduleMainPageWatchdog()
     }
@@ -1561,6 +1627,7 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
       view.setNeedsLayout()
       cancelWebViewRecovery()
       if isReadyMainPage(webView.url) {
+        Task { await IAPManager.shared.restoreAITransactions() }
         bootProgressMonitorActive = false
         bootProgressTask?.cancel()
         bootProgressTask = nil
