@@ -59,6 +59,7 @@ The fork embeds cloudflared (`cflib`) and tailscale (`tsnet`) in-process (no ext
 | `imroc/req/v3` | `v3.58.0` | Last release targeting `quic-go v0.59.x` (`v3.59+` requires `quic-go v0.60+`; `kernel/api/network.go` implements `forwardProxyLimitedBody` locally) |
 | `urfave/cli/v2` | `ipostelnik/cli/v2` | Cloudflared needs `ApplyInputSource` not in upstream `urfave/cli` |
 | `prometheus/golang_client` | `v1.12.1` | Cloudflared pin to avoid CVE-2022-21698 |
+| `disintegration/imaging` | `stephenfire/imaging v1.0.1-0.20241104183903-9bfd34d9107f` | Upstream `master` plus a palette-index bounds check in `scanner.go` (CVE-2023-36308; `imaging` has no fixed release, and the forks that rename the module break `go mod tidy`) |
 
 ## Build & Verification Commands
 
@@ -100,6 +101,7 @@ When merging `siyuan/master` (`vX.Y.Z`) and `upstream/master` (`appdev/siyuan-un
 2. **Typed API contracts (`kernel/apicontract/`):** `routes.go` parses `kernel/apicontract/contracts.go` via `go/parser` AST, so `var SetTunnel`, `var GetTunnel`, and `var GetTunnelStatus` must stay in `contracts.go` (payload structs in `tunnel.go`, `Tunnel *SettingTunnel` on `SystemAppConf` in `system_conf.go`, and the 3 routes in `kernel/api/router.go`). Run `pnpm run api:generate` and `pnpm run api:check` after any API merge.
 3. **Local HTTPS origin:** Keep `app/electron/kernel/kernelEndpoint.ts` on `https://127.0.0.1` (`bootstrap.ts` trusts the self-signed local kernel cert only on `127.0.0.1`/`localhost`).
 4. **In-process exit & updater guards:** `model.ExitKernel()` returns early instead of `os.Exit` when `util.InProcess || util.ContainerCShared == util.Container || util.IsMobileContainer()`; `checkUpdate()` is stubbed and `skipNewVerInstallPkg()` forces `DownloadInstallPkg = false`.
+5. **Security overrides:** Keep `app/pnpm-workspace.yaml`'s `overrides` (the cross-major ones: `tar` 8 with `node-gyp` 13, `minimatch` 11, `@electron/asar` 4 with `glob` 14, `css-what` 8) and the `disintegration/imaging` replace; drop one only once upstream's consumers reach the fixed line, and re-check the consumers when `electron-builder` moves.
 
 ## Upstream Sync Workflow
 

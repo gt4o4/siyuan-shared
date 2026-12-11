@@ -327,6 +327,8 @@ replace github.com/urfave/cli/v2 => github.com/ipostelnik/cli/v2 v2.3.1-0.202103
 
 replace github.com/prometheus/golang_client => github.com/prometheus/golang_client v1.12.1
 
+replace github.com/disintegration/imaging => github.com/stephenfire/imaging v1.0.1-0.20241104183903-9bfd34d9107f
+
 //replace github.com/88250/lute => F:\golang\gopath\src\github.com\88250\lute
 //replace github.com/siyuan-note/dejavu => D:\88250\dejavu
 //replace github.com/siyuan-note/riff => D:\88250\riff
