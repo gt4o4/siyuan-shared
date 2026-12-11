@@ -23,4 +23,19 @@ overrides:
   'fast-uri@3': ^3.1.5
   'undici@6': ^6.28.0
   'ejs@3': ^3.1.10
-  'tar@7': ^7.5.18
+  # 安全修复(跨主版本):以下通告只在新主版本修复,旧主版本没有已修复版本。
+  # tar 8 只有 Promise API:app-builder-lib 只用带 file 的 create/extract;node-gyp 12 把 tar.extract
+  # 当作流使用,故一并升到改用 tar 8 的 node-gyp 13。
+  'tar@7': ^8.0.2
+  'node-gyp@12': ^13.2.0
+  # app-builder-lib 只用 Minimatch 的 set/negate/match,@electron/universal 只用 minimatch()。
+  'minimatch@9': ^11.0.10
+  'minimatch@10': ^11.0.10
+  'minimatch@11': ^11.0.10
+  # @electron/asar 3 以回调方式调用 glob 7;asar 4 使用 glob 14,app-builder-lib 以 dynamicImport 加载它。
+  # rimraf 2 经 temp 只服务 electron-winstaller(Squirrel.Windows),其退出清理只用 glob 的 hasMagic 与 sync。
+  '@electron/asar@3': ^4.3.4
+  'glob@7': ^14.0.6
+  'glob@14': ^14.0.6
+  # css-select 4 只调用 css-what 的 parse,其 AST 到 8.x 未变。
+  'css-what@5': ^8.1.0
