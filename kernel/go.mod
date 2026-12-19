@@ -1,6 +1,6 @@
 module github.com/siyuan-note/siyuan/kernel
 
-go 1.27.4
+go 1.27.5
 
 require (
 	code.sajari.com/docconv v1.3.8
@@ -101,11 +101,11 @@ require (
 	github.com/xrash/smetrics v0.0.0-20250705151800-55b8f293f342
 	github.com/xuri/excelize/v2 v2.11.1
 	go.yaml.in/yaml/v4 v4.0.0
-	golang.org/x/crypto v0.59.0
+	golang.org/x/crypto v0.60.0
 	golang.org/x/image v0.45.0
 	golang.org/x/mobile v0.0.0-20251209145715-2553ed8ce294
 	golang.org/x/mod v0.42.0
-	golang.org/x/net v0.62.0
+	golang.org/x/net v0.64.0
 	golang.org/x/oauth2 v0.36.0
 	golang.org/x/sync v0.25.0
 	golang.org/x/sys v0.50.0
@@ -247,7 +247,7 @@ require (
 	github.com/prometheus/procfs v0.20.1 // indirect
 	github.com/qiniu/go-sdk/v7 v7.27.0 // indirect
 	github.com/quic-go/qpack v0.6.0 // indirect
-	github.com/quic-go/quic-go v0.61.0 // indirect
+	github.com/quic-go/quic-go v0.66.0 // indirect
 	github.com/refraction-networking/utls v1.8.2 // indirect
 	github.com/restic/chunker v0.5.0 // indirect
 	github.com/richardlehane/msoleps v1.0.6 // indirect
@@ -319,9 +319,10 @@ replace github.com/pdfcpu/pdfcpu => github.com/88250/pdfcpu v0.3.14-0.2025042412
 
 replace github.com/cloudflare/cloudflared => ../third_party/cloudflared
 
-replace github.com/quic-go/quic-go => github.com/chungthuang/quic-go v0.45.1-0.20260529212404-a9fddf436fc4
+replace github.com/quic-go/quic-go => github.com/cloudflare/quic-go v0.0.0-20261201204347-3d60640f24e2
 
-replace github.com/imroc/req/v3 => github.com/imroc/req/v3 v3.58.0
+// imroc/req#551 adapts HTTP/3 logging to the quic-go API used by cloudflared.
+replace github.com/imroc/req/v3 => github.com/ViktorBystrov72/req/v3 v3.61.1-0.20261112064818-c94a39b00202
 
 replace github.com/urfave/cli/v2 => github.com/ipostelnik/cli/v2 v2.3.1-0.20210324024421-b6ea8234fe3d
 

@@ -54,9 +54,9 @@ The fork embeds cloudflared (`cflib`) and tailscale (`tsnet`) in-process (no ext
 
 | Replace | Target | Reason |
 |---------|--------|--------|
-| `cloudflare/cloudflared` | `../third_party/cloudflared` | Patched fork (`cflib` branch, currently `2026.12.0` / `b43114e4e`) with `cmd/cloudflared` API |
-| `quic-go/quic-go` | `chungthuang/quic-go v0.45.1-0.20260529212404-a9fddf436fc4` | Cloudflared fork based on `quic-go v0.59.1` |
-| `imroc/req/v3` | `v3.58.0` | Last release targeting `quic-go v0.59.x` (`v3.59+` requires `quic-go v0.60+`; `kernel/api/network.go` implements `forwardProxyLimitedBody` locally) |
+| `cloudflare/cloudflared` | `../third_party/cloudflared` | Patched fork (`cflib` branch, currently `2026.12.2` / `124b14718`) with `cmd/cloudflared` API |
+| `quic-go/quic-go` | `cloudflare/quic-go v0.0.0-20261201204347-3d60640f24e2` | Cloudflared fork based on `quic-go v0.66.0` |
+| `imroc/req/v3` | `ViktorBystrov72/req/v3 c94a39b00202` | [imroc/req#551](https://github.com/imroc/req/pull/551) for the quic-go HTTP/3 logging API. Drop once upstream supports it. |
 | `urfave/cli/v2` | `ipostelnik/cli/v2` | Cloudflared needs `ApplyInputSource` not in upstream `urfave/cli` |
 | `prometheus/golang_client` | `v1.12.1` | Cloudflared pin to avoid CVE-2022-21698 |
 | `disintegration/imaging` | `stephenfire/imaging v1.0.1-0.20241104183903-9bfd34d9107f` | Upstream `master` plus a palette-index bounds check in `scanner.go` (CVE-2023-36308; `imaging` has no fixed release, and the forks that rename the module break `go mod tidy`) |
