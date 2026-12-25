@@ -24,6 +24,7 @@ import PDFKit
 import Photos
 import PhotosUI
 import StoreKit
+import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 import WebKit
@@ -32,6 +33,7 @@ private enum ScriptMessageName: String {
   case openMarkdownEditor
   case startKernelFast
   case changeStatusBar
+  case setReviewFullscreen
   case setClipboard
   case openLink
   case saveExportFile
@@ -67,6 +69,11 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
   var keyboardEndFrame: CGRect?
   var isOrientationTransitioning = false
   var isDarkStyle = true
+  private var reviewFullscreen = false {
+    didSet {
+      if oldValue != reviewFullscreen { setNeedsStatusBarAppearanceUpdate() }
+    }
+  }
   private var pendingStatusBarAppearance: (color: UIColor, isDark: Bool)?
   private var windowControlInsetsPayload: String?
   private var windowControlLayoutRefreshPending = false
@@ -109,6 +116,9 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
     return frame
   }
   private var oidcAuthSession: ASWebAuthenticationSession?
+  private static var pendingWorkspaceURLs: [String] = []
+  private static var deliveringWorkspaceURL = false
+  private static var workspaceURLFlushRequested = false
   private static var pendingOIDCCallback: String?
   private static var oidcCallbackDelivering = false
   private var bootProgressTask: URLSessionDataTask?
@@ -172,7 +182,6 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
     applyStatusBarAppearance(color: startupColor, isDark: true)
 
     monitorAIStorefront()
-    initKernel()
 
     ViewController.syWebView.customUserAgent =
       "SiYuan/" + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
@@ -189,6 +198,10 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
       self, name: ScriptMessageName.startKernelFast.rawValue)
     ViewController.syWebView.configuration.userContentController.add(
       self, name: ScriptMessageName.changeStatusBar.rawValue)
+    if UIDevice.current.userInterfaceIdiom == .phone {
+      ViewController.syWebView.configuration.userContentController.add(
+        self, name: ScriptMessageName.setReviewFullscreen.rawValue)
+    }
     ViewController.syWebView.configuration.userContentController.add(
       self, name: ScriptMessageName.setClipboard.rawValue)
     ViewController.syWebView.configuration.userContentController.add(
@@ -265,6 +278,75 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
     ViewController.syWebView.isHidden = true
     // 网页置于容器底层，保留系统窗口控件的显示层级。
     view.insertSubview(ViewController.syWebView, at: 0)
+    prepareWorkspace(url)
+  }
+
+  private var workspacePicker: UIHostingController<WorkspacePicker>?
+
+  private func prepareWorkspace(_ url: URL, retry: Bool = false) {
+    let base = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].path
+    if !Iosk.MobileIsHttpServing() {
+      let json: String? = Iosk.MobileWorkspaceChoices("ios", base)
+      let choices = json?.data(using: .utf8).flatMap { try? JSONDecoder().decode([WorkspaceChoice].self, from: $0) }
+      // 只有首次探测明确返回空列表时才能直接启动。选择失败后保留重新加载入口。
+      if retry || choices?.isEmpty != true {
+        let picker = UIHostingController(rootView: WorkspacePicker(choices: choices ?? [], reload: { [weak self] in
+          self?.reloadWorkspaces(url)
+        }) { [weak self] target in
+          guard let self = self, self.workspacePicker != nil else { return }
+          let selected: Bool
+          switch target {
+          case .registered(let name):
+            selected = Iosk.MobileChooseWorkspace("ios", base, name)
+          case .defaultWorkspace:
+            selected = Iosk.MobileChooseDefaultWorkspace("ios", base)
+          }
+          if selected {
+            self.removeWorkspacePicker()
+            self.beginWorkspaceBoot(url)
+          } else {
+            let alert = UIAlertController(
+              title: NSLocalizedString("workspaceChoiceError", comment: "工作空间选择失败"),
+              message: nil, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: NSLocalizedString("startupReload", comment: "重新加载"),
+              style: .default) { [weak self] _ in
+              self?.reloadWorkspaces(url)
+            })
+            self.present(alert, animated: true)
+          }
+        })
+        workspacePicker = picker
+        addChild(picker)
+        picker.view.frame = view.bounds
+        picker.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(picker.view)
+        picker.didMove(toParent: self)
+        setNeedsStatusBarAppearanceUpdate()
+        return
+      }
+    }
+    beginWorkspaceBoot(url)
+  }
+
+  private func reloadWorkspaces(_ url: URL) {
+    removeWorkspacePicker()
+    prepareWorkspace(url, retry: true)
+  }
+
+  private func removeWorkspacePicker() {
+    workspacePicker?.willMove(toParent: nil)
+    workspacePicker?.view.removeFromSuperview()
+    workspacePicker?.removeFromParent()
+    workspacePicker = nil
+    setNeedsStatusBarAppearanceUpdate()
+  }
+
+  private func beginWorkspaceBoot(_ url: URL) {
+    // 等待用户选择的时间不计入启动超时，恢复前台时也不重启内核。
+    startupStartedAt = Date()
+    if !Iosk.MobileIsHttpServing() {
+      initKernel()
+    }
     loadBootPage(url)
     startBootProgressMonitor()
     #if DEBUG
@@ -368,10 +450,11 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
   }
 
   override var prefersStatusBarHidden: Bool {
-    return UIDevice.current.userInterfaceIdiom == .pad
+    return UIDevice.current.userInterfaceIdiom == .pad || reviewFullscreen
   }
 
   override var preferredStatusBarStyle: UIStatusBarStyle {
+    if workspacePicker != nil { return .default }
     return isDarkStyle ? .lightContent : .darkContent
   }
 
@@ -461,7 +544,7 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
         return nil
       }
     }
-    if name == .openMarkdownEditor && page != .mobileEditor {
+    if (name == .openMarkdownEditor || name == .setReviewFullscreen) && page != .mobileEditor {
       return nil
     }
     return page
@@ -609,6 +692,9 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
       MarkdownLauncher.present(from: self)
     case .startKernelFast:
       recoverKernelIfNeeded()
+    case .setReviewFullscreen:
+      guard let enabled = message.body as? Bool else { return }
+      reviewFullscreen = enabled
     case .changeStatusBar:
       guard let value = message.body as? String else { return }
       let argument = value.split(separator: " ")
@@ -1177,6 +1263,7 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
           self.mainPageReady = result["ready"] as? Bool == true
           self.removeBootWebView()
           self.cancelMainPageWatchdog()
+          ViewController.flushWorkspaceURLs()
           return
         }
         if let stage = result["stage"] as? String, !stage.isEmpty, stage != self.mainPageStartupStage {
@@ -1300,6 +1387,7 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
   }
 
   private func scheduleWebViewRecovery(error: Error? = nil, recoverLoadedPage: Bool = false) {
+    guard workspacePicker == nil else { return }
     if let error = error {
       let nsError = error as NSError
       if nsError.domain == NSURLErrorDomain, nsError.code == NSURLErrorCancelled {
@@ -1580,6 +1668,7 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
 
   func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
     if webView == ViewController.syWebView {
+      reviewFullscreen = false
       keyboardShowed = false
       keyboardEndFrame = nil
       view.setNeedsLayout()
@@ -1662,6 +1751,7 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
     guard webView == ViewController.syWebView || webView == bootWebView else {
       return
     }
+    if webView == ViewController.syWebView { reviewFullscreen = false }
     let recoverLoadedPage = mainPageReady
     forceDefaultBootAppearance = !kernelBootCompleted
     mainPageNavigationStarted = false
@@ -1747,6 +1837,50 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
 
   func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
     return view.window ?? ASPresentationAnchor()
+  }
+
+  static func handleWorkspaceURL(_ url: URL) {
+    pendingWorkspaceURLs.append(url.absoluteString)
+    flushWorkspaceURLs()
+  }
+
+  // 认证页也会上报就绪，只有编辑器可以接收链接。逐条投递，页面重载时保留尚未接收的链接。
+  private static func flushWorkspaceURLs(retry: Int = 0) {
+    // 新页面可能先就绪，旧页面的回调随后才报告失败。记住这次通知，避免队首链接一直等待。
+    if deliveringWorkspaceURL {
+      workspaceURLFlushRequested = true
+      return
+    }
+    guard let next = pendingWorkspaceURLs.first,
+      let controller = syWebView.navigationDelegate as? ViewController, controller.mainPageReady,
+      let url = syWebView.url, let page = controller.workspaceBridgePage(url), page != .signIn,
+      let encoded = try? JSONEncoder().encode(next),
+      let argument = String(data: encoded, encoding: .utf8)
+    else { return }
+    deliveringWorkspaceURL = true
+    workspaceURLFlushRequested = false
+    let script = """
+      (() => {
+        if (!window.siyuan?.isReady || typeof window.openFileByURL !== 'function') return false;
+        window.openFileByURL(\(argument));
+        return true;
+      })()
+      """
+    syWebView.evaluateJavaScript(script) { result, error in
+      deliveringWorkspaceURL = false
+      if error == nil && result as? Bool == true {
+        pendingWorkspaceURLs.removeFirst()
+        flushWorkspaceURLs()
+      } else if workspaceURLFlushRequested {
+        flushWorkspaceURLs()
+      } else if retry < 3 {
+        // 编辑器刚就绪时桥接函数可能尚未挂载。重试仍须通过当前页面检查，未接收的链接留待下次就绪。
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+          guard !deliveringWorkspaceURL, pendingWorkspaceURLs.first == next else { return }
+          flushWorkspaceURLs(retry: retry + 1)
+        }
+      }
+    }
   }
 
   static func handleOIDCCallback(_ url: URL) {
@@ -2312,5 +2446,72 @@ extension WKWebView {
       noInputAccessoryClass.self, #selector(getter: InputAccessoryHackHelper.inputAccessoryView),
       method_getImplementation(originalMethod), method_getTypeEncoding(originalMethod))
     object_setClass(target, noInputAccessoryClass)
+  }
+}
+
+private struct WorkspaceChoice: Decodable {
+  let name: String
+  let recent: Bool
+}
+
+private struct WorkspacePicker: View {
+  enum Target {
+    case registered(String)
+    case defaultWorkspace
+  }
+
+  let choices: [WorkspaceChoice]
+  let reload: () -> Void
+  let choose: (Target) -> Void
+
+  var body: some View {
+    ScrollView {
+      VStack(spacing: 32) {
+        Image("WorkspaceLogo")
+          .resizable().scaledToFit().frame(width: 72, height: 72)
+          .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+          .accessibilityLabel(Text("workspaceChoice"))
+        VStack(spacing: 0) {
+          if choices.isEmpty {
+            Text("workspaceChoiceError").padding()
+            Button("workspaceDefault") { choose(.defaultWorkspace) }
+              .frame(minHeight: 48)
+            Button("startupReload", action: reload)
+              .frame(minHeight: 48)
+          }
+          ForEach(choices, id: \.name) { choice in
+            if choice.name != choices.first?.name {
+              Divider().padding(.leading, 56)
+            }
+            Button {
+              choose(.registered(choice.name))
+            } label: {
+              HStack(spacing: 12) {
+                Image(systemName: "folder").frame(width: 24).foregroundColor(.blue)
+                  .accessibilityHidden(true)
+                Text(verbatim: choice.name).foregroundColor(.primary).multilineTextAlignment(.leading)
+                  .frame(maxWidth: .infinity, alignment: .leading)
+                if choice.recent {
+                  Text("workspaceRecent").font(.caption.weight(.medium)).foregroundColor(.blue)
+                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .background(Color.blue.opacity(0.12), in: Capsule())
+                }
+                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold))
+                  .foregroundColor(.secondary).accessibilityHidden(true)
+              }
+              .padding(.horizontal, 16).padding(.vertical, 14)
+              .frame(minHeight: 68).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+          }
+        }
+        .background(Color(uiColor: .secondarySystemGroupedBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+      }
+      .frame(maxWidth: 520)
+      .padding(.horizontal, 18).padding(.top, 64).padding(.bottom, 32)
+      .frame(maxWidth: .infinity)
+    }
+    .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
   }
 }

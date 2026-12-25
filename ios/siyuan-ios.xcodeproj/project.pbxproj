@@ -7,8 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B22249000000000000000041 /* SiYuanKernel.m in Sources */ = {isa = PBXBuildFile; fileRef = B22249000000000000000042 /* SiYuanKernel.m */; };
+		B22249000000000000000001 /* SiYuanKernel.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B22249000000000000000004 /* SiYuanKernel.framework */; };
+		B22249000000000000000002 /* SiYuanKernel.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B22249000000000000000004 /* SiYuanKernel.framework */; };
+		B22249000000000000000003 /* SiYuanKernel.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = B22249000000000000000004 /* SiYuanKernel.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		A19984000000000000000001 /* onnxruntime in Frameworks */ = {isa = PBXBuildFile; productRef = A19984000000000000000002 /* onnxruntime */; };
-		A19984000000000000000004 /* onnxruntime in Frameworks */ = {isa = PBXBuildFile; productRef = A19984000000000000000005 /* onnxruntime */; };
 		004F1B3C2F2FF46D006B27B5 /* logo.icon in Resources */ = {isa = PBXBuildFile; fileRef = 004F1B3B2F2FF46D006B27B5 /* logo.icon */; };
 		2605291F443EB855AA534C4D /* ShorthandViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5C7EC7DA5CF3CC7C1257D81 /* ShorthandViewController.swift */; };
 		261A2E192D1A5DE100451540 /* libresolv.9.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 261A2E182D1A5DC900451540 /* libresolv.9.tbd */; };
@@ -40,6 +43,20 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		B22249000000000000000012 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 268CE596275A68B400DFCFF8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B22249000000000000000007;
+			remoteInfo = SiYuanKernel;
+		};
+		B22249000000000000000011 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 268CE596275A68B400DFCFF8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B22249000000000000000007;
+			remoteInfo = SiYuanKernel;
+		};
 		2674E0752FB0BFF5007BADF5 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 268CE596275A68B400DFCFF8 /* Project object */;
@@ -50,6 +67,17 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		B22249000000000000000005 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				B22249000000000000000003 /* SiYuanKernel.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		2674E0782FB0BFF5007BADF5 /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -64,6 +92,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		B22249000000000000000042 /* SiYuanKernel.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SiYuanKernel.m; sourceTree = "<group>"; };
+		B22249000000000000000004 /* SiYuanKernel.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = SiYuanKernel.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		004F1B3B2F2FF46D006B27B5 /* logo.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = logo.icon; sourceTree = "<group>"; };
 		261A2E182D1A5DC900451540 /* libresolv.9.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libresolv.9.tbd; path = usr/lib/libresolv.9.tbd; sourceTree = SDKROOT; };
 		2646A9362C3D297B0014E1AC /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -88,6 +118,8 @@
 		A1B2C3D4E5F6111100010003 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		A1B2C3D4E5F6111100010005 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A1B2C3D4E5F6111100010006 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Localizable.strings; sourceTree = "<group>"; };
+		A1B2C3D4E5F6111100010007 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		A1B2C3D4E5F6111100010008 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		A1B2C3D5E5F6222200020002 /* AppearanceResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceResolver.swift; sourceTree = "<group>"; };
 		A1B2C3D5E5F6222200020102 /* ShorthandLauncher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShorthandLauncher.swift; sourceTree = "<group>"; };
 		A1B2C3D5E5F6222200020202 /* ShorthandAppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShorthandAppShortcuts.swift; sourceTree = "<group>"; };
@@ -117,11 +149,21 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		B22249000000000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				26D64CCE28430F4000295E70 /* iosk.xcframework in Frameworks */,
+				261A2E192D1A5DE100451540 /* libresolv.9.tbd in Frameworks */,
+				A19984000000000000000001 /* onnxruntime in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		2674E06A2FB0BFF5007BADF5 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A19984000000000000000004 /* onnxruntime in Frameworks */,
+				B22249000000000000000002 /* SiYuanKernel.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -129,11 +171,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B22249000000000000000001 /* SiYuanKernel.framework in Frameworks */,
 				2675C37B2D89642200421174 /* StoreKit.framework in Frameworks */,
 				A1B2C3D5E5F6222200020301 /* AppIntents.framework in Frameworks */,
-				261A2E192D1A5DE100451540 /* libresolv.9.tbd in Frameworks */,
-				26D64CCE28430F4000295E70 /* iosk.xcframework in Frameworks */,
-				A19984000000000000000001 /* onnxruntime in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -146,6 +186,7 @@
 				268CE5B5275A68F300DFCFF8 /* app */,
 				268CE5A0275A68B400DFCFF8 /* siyuan-ios */,
 				2674E06E2FB0BFF5007BADF5 /* ShorthandShare */,
+				B22249000000000000000042 /* SiYuanKernel.m */,
 				268CE59F275A68B400DFCFF8 /* Products */,
 				268CE5B7275A69E800DFCFF8 /* Frameworks */,
 			);
@@ -154,6 +195,7 @@
 		268CE59F275A68B400DFCFF8 /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				B22249000000000000000004 /* SiYuanKernel.framework */,
 				268CE59E275A68B400DFCFF8 /* siyuan-ios.app */,
 				2674E06D2FB0BFF5007BADF5 /* ShorthandShare.appex */,
 			);
@@ -204,6 +246,25 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		B22249000000000000000007 /* SiYuanKernel */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B22249000000000000000008 /* Build configuration list for PBXNativeTarget "SiYuanKernel" */;
+			buildPhases = (
+				B22249000000000000000040 /* Sources */,
+				B22249000000000000000006 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SiYuanKernel;
+			packageProductDependencies = (
+				A19984000000000000000002 /* onnxruntime */,
+			);
+			productName = SiYuanKernel;
+			productReference = B22249000000000000000004 /* SiYuanKernel.framework */;
+			productType = "com.apple.product-type.framework";
+		};
 		2674E06C2FB0BFF5007BADF5 /* ShorthandShare */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 2674E07C2FB0BFF5007BADF5 /* Build configuration list for PBXNativeTarget "ShorthandShare" */;
@@ -215,14 +276,12 @@
 			buildRules = (
 			);
 			dependencies = (
+				B22249000000000000000021 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				2674E06E2FB0BFF5007BADF5 /* ShorthandShare */,
 			);
 			name = ShorthandShare;
-			packageProductDependencies = (
-				A19984000000000000000005 /* onnxruntime */,
-			);
 			productName = ShorthandShare;
 			productReference = 2674E06D2FB0BFF5007BADF5 /* ShorthandShare.appex */;
 			productType = "com.apple.product-type.app-extension";
@@ -234,18 +293,16 @@
 				268CE59A275A68B400DFCFF8 /* Sources */,
 				268CE59B275A68B400DFCFF8 /* Frameworks */,
 				268CE59C275A68B400DFCFF8 /* Resources */,
+				B22249000000000000000005 /* Embed Frameworks */,
 				2674E0782FB0BFF5007BADF5 /* Embed Foundation Extensions */,
-				A19984000000000000000006 /* Fix ONNX Minimum OS */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				B22249000000000000000022 /* PBXTargetDependency */,
 				2674E0762FB0BFF5007BADF5 /* PBXTargetDependency */,
 			);
 			name = "siyuan-ios";
-			packageProductDependencies = (
-				A19984000000000000000002 /* onnxruntime */,
-			);
 			productName = "siyuan-ios";
 			productReference = 268CE59E275A68B400DFCFF8 /* siyuan-ios.app */;
 			productType = "com.apple.product-type.application";
@@ -277,6 +334,7 @@
 				Base,
 				"zh-Hans",
 				ja,
+				"zh-Hant",
 			);
 			mainGroup = 268CE595275A68B400DFCFF8;
 			packageReferences = (
@@ -288,6 +346,7 @@
 			targets = (
 				268CE59D275A68B400DFCFF8 /* siyuan-ios */,
 				2674E06C2FB0BFF5007BADF5 /* ShorthandShare */,
+				B22249000000000000000007 /* SiYuanKernel */,
 			);
 		};
 /* End PBXProject section */
@@ -302,11 +361,6 @@
 
 /* Begin XCSwiftPackageProductDependency section */
 		A19984000000000000000002 /* onnxruntime */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A19984000000000000000003 /* onnxruntime-swift-package-manager */;
-			productName = onnxruntime;
-		};
-		A19984000000000000000005 /* onnxruntime */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = A19984000000000000000003 /* onnxruntime-swift-package-manager */;
 			productName = onnxruntime;
@@ -337,24 +391,15 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
-/* Begin PBXShellScriptBuildPhase section */
-		A19984000000000000000006 /* Fix ONNX Minimum OS */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = ();
-			inputPaths = (
-				"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/onnxruntime.framework/onnxruntime",
-			);
-			name = "Fix ONNX Minimum OS";
-			outputPaths = ();
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "python3 \"${SRCROOT}/scripts/fix-onnx-minimum-os.py\"\n";
-		};
-/* End PBXShellScriptBuildPhase section */
-
 /* Begin PBXSourcesBuildPhase section */
+		B22249000000000000000040 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B22249000000000000000041 /* SiYuanKernel.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		2674E0692FB0BFF5007BADF5 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -388,6 +433,16 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		B22249000000000000000022 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B22249000000000000000007 /* SiYuanKernel */;
+			targetProxy = B22249000000000000000012 /* PBXContainerItemProxy */;
+		};
+		B22249000000000000000021 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B22249000000000000000007 /* SiYuanKernel */;
+			targetProxy = B22249000000000000000011 /* PBXContainerItemProxy */;
+		};
 		2674E0762FB0BFF5007BADF5 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 2674E06C2FB0BFF5007BADF5 /* ShorthandShare */;
@@ -402,6 +457,7 @@
 				2646A9362C3D297B0014E1AC /* en */,
 				2646A93A2C3D29D00014E1AC /* zh-Hans */,
 				A1B2C3D4E5F6111100010005 /* ja */,
+				A1B2C3D4E5F6111100010007 /* zh-Hant */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";
@@ -430,6 +486,7 @@
 				A1B2C3D4E5F6111100010002 /* en */,
 				A1B2C3D4E5F6111100010003 /* zh-Hans */,
 				A1B2C3D4E5F6111100010006 /* ja */,
+				A1B2C3D4E5F6111100010008 /* zh-Hant */,
 			);
 			name = Localizable.strings;
 			sourceTree = "<group>";
@@ -437,6 +494,39 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		B22249000000000000000031 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				OTHER_LDFLAGS = "-ObjC";
+				PRODUCT_BUNDLE_IDENTIFIER = com.ld246.siyuan.kernel;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B22249000000000000000032 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				OTHER_LDFLAGS = "-ObjC";
+				PRODUCT_BUNDLE_IDENTIFIER = com.ld246.siyuan.kernel;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRIP_STYLE = "non-global";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		2674E0792FB0BFF5007BADF5 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -458,7 +548,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
-				OTHER_LDFLAGS = "-lresolv";
+				OTHER_SWIFT_FLAGS = "$(inherited) -Xfrontend -disable-autolink-framework -Xfrontend Iosk";
 				PRODUCT_BUNDLE_IDENTIFIER = com.ld246.siyuan.ShorthandShare;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -492,7 +582,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
-				OTHER_LDFLAGS = "-lresolv";
+				OTHER_SWIFT_FLAGS = "$(inherited) -Xfrontend -disable-autolink-framework -Xfrontend Iosk";
 				PRODUCT_BUNDLE_IDENTIFIER = com.ld246.siyuan.ShorthandShare;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -559,7 +649,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
-				MARKETING_VERSION = 3.9.0;
+				MARKETING_VERSION = 3.9.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -619,7 +709,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
-				MARKETING_VERSION = 3.9.0;
+				MARKETING_VERSION = 3.9.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
@@ -639,7 +729,6 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "";
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "siyuan-ios/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = SiYuan;
@@ -661,7 +750,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.9.0;
+				MARKETING_VERSION = 3.9.1;
+				OTHER_SWIFT_FLAGS = "$(inherited) -Xfrontend -disable-autolink-framework -Xfrontend Iosk";
 				PRODUCT_BUNDLE_IDENTIFIER = com.ld246.siyuan;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -680,7 +770,6 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "";
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "siyuan-ios/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = SiYuan;
@@ -702,7 +791,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.9.0;
+				MARKETING_VERSION = 3.9.1;
+				OTHER_SWIFT_FLAGS = "$(inherited) -Xfrontend -disable-autolink-framework -Xfrontend Iosk";
 				PRODUCT_BUNDLE_IDENTIFIER = com.ld246.siyuan;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -715,6 +805,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		B22249000000000000000008 /* Build configuration list for PBXNativeTarget "SiYuanKernel" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B22249000000000000000031 /* Debug */,
+				B22249000000000000000032 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		2674E07C2FB0BFF5007BADF5 /* Build configuration list for PBXNativeTarget "ShorthandShare" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
