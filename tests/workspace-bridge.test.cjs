@@ -126,7 +126,7 @@ func message(
 }
 
 workspace.url = URL(string: mobile + "?r=1")
-for name in ["openMarkdownEditor", "startKernelFast", "changeStatusBar", "setClipboard", "openLink",
+for name in ["openMarkdownEditor", "setReviewFullscreen", "startKernelFast", "changeStatusBar", "setClipboard", "openLink",
              "saveExportFile", "saveExportFileV2", "purchase", "print", "exit", "sendNotification",
              "cancelNotification", "vibrate", "openAuthURL", "finishKeyboardComposition", "showTextMenu", "pickPhotos"] {
   precondition(controller.allows(name, message(mobile + "?r=2#selection")), name)
@@ -154,12 +154,13 @@ for name in ["setClipboard", "startKernelFast", "showTextMenu", "pickPhotos"] {
   precondition(controller.allows(name, message(desktop)), name)
 }
 precondition(!controller.allows("openMarkdownEditor", message(desktop)))
+precondition(!controller.allows("setReviewFullscreen", message(desktop)))
 
 workspace.url = URL(string: signIn)
 for name in ["changeStatusBar", "openAuthURL", "exit"] {
   precondition(controller.allows(name, message(signIn)), name)
 }
-for name in ["setClipboard", "openLink", "purchase", "finishKeyboardComposition", "pickPhotos", "openMarkdownEditor"] {
+for name in ["setClipboard", "openLink", "purchase", "finishKeyboardComposition", "pickPhotos", "openMarkdownEditor", "setReviewFullscreen"] {
   precondition(!controller.allows(name, message(signIn)), name)
 }
 workspace.url = URL(string: base + "/appearance/boot/index.html")

@@ -33,6 +33,7 @@ private enum ScriptMessageName: String {
   case openMarkdownEditor
   case startKernelFast
   case changeStatusBar
+  case setReviewFullscreen
   case setClipboard
   case openLink
   case saveExportFile
@@ -68,6 +69,11 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
   var keyboardEndFrame: CGRect?
   var isOrientationTransitioning = false
   var isDarkStyle = true
+  private var reviewFullscreen = false {
+    didSet {
+      if oldValue != reviewFullscreen { setNeedsStatusBarAppearanceUpdate() }
+    }
+  }
   private var pendingStatusBarAppearance: (color: UIColor, isDark: Bool)?
   private var windowControlInsetsPayload: String?
   private var windowControlLayoutRefreshPending = false
@@ -192,6 +198,10 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
       self, name: ScriptMessageName.startKernelFast.rawValue)
     ViewController.syWebView.configuration.userContentController.add(
       self, name: ScriptMessageName.changeStatusBar.rawValue)
+    if UIDevice.current.userInterfaceIdiom == .phone {
+      ViewController.syWebView.configuration.userContentController.add(
+        self, name: ScriptMessageName.setReviewFullscreen.rawValue)
+    }
     ViewController.syWebView.configuration.userContentController.add(
       self, name: ScriptMessageName.setClipboard.rawValue)
     ViewController.syWebView.configuration.userContentController.add(
@@ -440,7 +450,7 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
   }
 
   override var prefersStatusBarHidden: Bool {
-    return UIDevice.current.userInterfaceIdiom == .pad
+    return UIDevice.current.userInterfaceIdiom == .pad || reviewFullscreen
   }
 
   override var preferredStatusBarStyle: UIStatusBarStyle {
@@ -534,7 +544,7 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
         return nil
       }
     }
-    if name == .openMarkdownEditor && page != .mobileEditor {
+    if (name == .openMarkdownEditor || name == .setReviewFullscreen) && page != .mobileEditor {
       return nil
     }
     return page
@@ -682,6 +692,9 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
       MarkdownLauncher.present(from: self)
     case .startKernelFast:
       recoverKernelIfNeeded()
+    case .setReviewFullscreen:
+      guard let enabled = message.body as? Bool else { return }
+      reviewFullscreen = enabled
     case .changeStatusBar:
       guard let value = message.body as? String else { return }
       let argument = value.split(separator: " ")
@@ -1655,6 +1668,7 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
 
   func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
     if webView == ViewController.syWebView {
+      reviewFullscreen = false
       keyboardShowed = false
       keyboardEndFrame = nil
       view.setNeedsLayout()
@@ -1737,6 +1751,7 @@ class ViewController: UIViewController, WKNavigationDelegate, UIScrollViewDelega
     guard webView == ViewController.syWebView || webView == bootWebView else {
       return
     }
+    if webView == ViewController.syWebView { reviewFullscreen = false }
     let recoverLoadedPage = mainPageReady
     forceDefaultBootAppearance = !kernelBootCompleted
     mainPageNavigationStarted = false
