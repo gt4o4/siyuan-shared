@@ -45,8 +45,12 @@ test("frontend stage progress is available for extending the native deadline", (
 test("native readiness releases the boot view once and ignores cancelled or obsolete callbacks", () => {
     const methods = source.slice(source.indexOf("private void scheduleMainPageWatchdog()"),
         source.indexOf("private void handleMainPageWatchdog()"));
+    const picker = readFileSync(join(__dirname, "../app/src/main/java/org/b3log/siyuan/WorkspaceChooser.java"), "utf8");
+    const showChoices = picker.slice(picker.indexOf("private void showChoices("), picker.indexOf("private void removePage("));
+    assert.match(picker, /R\.string\.workspace_default, accent,\s*\(\) -> choose\(\(\) -> Mobile\.chooseDefaultWorkspace\("android", base\)\)/);
     const temporary = mkdtempSync(join(tmpdir(), "siyuan-android-startup-"));
     const harness = `import java.util.*;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 public class ReadinessHarness {
     private static final long MAIN_PAGE_LOAD_TIMEOUT = 30000;
@@ -60,6 +64,30 @@ public class ReadinessHarness {
     private boolean isFinishing() { return finishing; }
     private void removeBootWebView() { bootVisible = false; }
     ${methods}
+    static class Picker {
+        static class Choice {}
+        static class Thread {
+            final Runnable task;
+            Thread(Runnable task) { this.task = task; }
+            void start() { task.run(); }
+        }
+        static class Toast {
+            static int LENGTH_SHORT;
+            static Toast makeText(Picker activity, int message, int length) { return new Toast(); }
+            void show() {}
+        }
+        static class R { static class string { static int workspace_choice_error; } }
+        void runOnUiThread(Runnable action) { action.run(); }
+        void load(boolean initial) { showChoices(Collections.emptyList(), initial); }
+        final Picker activity = this;
+        boolean selecting = true, started, shown;
+        List<Choice> choices;
+        boolean isFinishing() { return false; }
+        boolean isDestroyed() { return false; }
+        void finish() { started = true; }
+        void refreshTheme() { shown = true; }
+        ${showChoices}
+    }
     static class Handler {
         final Map<Runnable, Long> timers = new LinkedHashMap<>();
         void removeCallbacks(Runnable callback) { timers.remove(callback); }
@@ -83,6 +111,22 @@ public class ReadinessHarness {
     }
     private static void check(boolean value) { if (!value) throw new AssertionError("Unexpected startup state"); }
     public static void main(String[] args) {
+        Picker initial = new Picker();
+        initial.showChoices(Collections.emptyList(), true);
+        check(initial.started && !initial.shown);
+        Picker retry = new Picker();
+        retry.showChoices(Collections.emptyList(), false);
+        check(!retry.started && retry.shown && !retry.selecting);
+        retry.choose(() -> false);
+        check(!retry.started && retry.choices.isEmpty() && !retry.selecting);
+        Picker recovery = new Picker();
+        recovery.showChoices(Collections.emptyList(), false);
+        recovery.choose(() -> true);
+        check(recovery.started);
+        recovery.choose(() -> { throw new AssertionError("double start"); });
+        retry.showChoices(Collections.singletonList(new Picker.Choice()), false);
+        check(!retry.started && retry.choices.size() == 1);
+
         ReadinessHarness normal = new ReadinessHarness();
         normal.scheduleMainPageWatchdog();
         normal.webView.callback.accept("stage:interface");
