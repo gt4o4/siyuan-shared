@@ -132,6 +132,7 @@ var (
 )
 
 func Serve(fastMode bool, cookieKey string) {
+	start := time.Now()
 	confAISnapshot := model.Conf.LoadAI()
 
 	confSystemSnapshot := model.Conf.LoadSystem()
@@ -211,6 +212,7 @@ func Serve(fastMode bool, cookieKey string) {
 		}
 	}
 	util.ServerPort = port
+	listening := time.Now()
 
 	model.Conf.ServerAddrs = util.GetServerAddrs()
 	model.Conf.Save()
@@ -257,6 +259,7 @@ func Serve(fastMode bool, cookieKey string) {
 		logging.LogInfof("kernel [pid=%s] http server [%s] is booting", pid, host+":"+port)
 	}
 	util.HttpServing = true
+	logging.LogInfof("kernel HTTP startup [listen=%s, setup=%s]", listening.Sub(start), time.Since(listening))
 
 	go util.HookUILoaded()
 
@@ -1024,6 +1027,8 @@ func assetInlineMediaType(absPath string) string {
 		return "image/x-icon"
 	case ".avif":
 		return "image/avif"
+	case ".jxl":
+		return "image/jxl"
 	case ".heic":
 		return "image/heic"
 	case ".heif":
