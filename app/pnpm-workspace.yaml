@@ -35,6 +35,7 @@ minimumReleaseAgeExclude:
   - typescript@7.1.2
   - minimatch@11.0.19
   - tar@8.1.10
+  - http-cache-semantics@4.3.0
 overrides:
   # 锁定 4.0.3:app-builder-lib@26.15.x 代码访问 @electron/get 的 ElectronDownloadCacheMode.ReadWrite,
   # 该导出仅在 @electron/get@4.x 存在(3.x 为 CacheMode,5.x 由 electron@42 引入且 API 不兼容),
@@ -47,6 +48,7 @@ overrides:
   'fast-uri@3': ^3.1.5
   'undici@6': ^6.28.0
   'ejs@3': ^3.1.10
+  'http-cache-semantics@4': ^4.3.0
   # 安全修复(跨主版本):以下通告只在新主版本修复,旧主版本没有已修复版本。
   # tar 8 只有 Promise API:app-builder-lib 只用带 file 的 create/extract;node-gyp 12 把 tar.extract
   # 当作流使用,故一并升到改用 tar 8 的 node-gyp 13。
